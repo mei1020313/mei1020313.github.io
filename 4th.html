@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⬛ 形狀辨識 - 兒童遊戲學習網</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    font-family:'Segoe UI','Microsoft JhengHei',sans-serif;
+    background:linear-gradient(135deg,#e8f5e9,#c8e6c9);
+    min-height:100vh;padding:20px;
+    background-image:radial-gradient(circle at 25% 25%,rgba(102,187,106,.08) 0,transparent 50%),
+                     radial-gradient(circle at 75% 75%,rgba(46,125,50,.08) 0,transparent 50%);
+  }
+  .app{
+    max-width:720px;margin:0 auto;background:rgba(255,255,255,.92);
+    border-radius:40px;padding:28px 24px;backdrop-filter:blur(8px);
+    box-shadow:0 12px 40px rgba(0,0,0,.08);
+  }
+  .top-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+  .back-btn{
+    border:none;border-radius:50px;background:#f5f5f5;padding:8px 18px;
+    font-size:1rem;font-weight:bold;cursor:pointer;color:#666;text-decoration:none;transition:.2s
+  }
+  .back-btn:hover{background:#e0e0e0;transform:scale(1.04)}
+  .game-title{font-size:1.6rem;color:#2e7d32;margin-bottom:4px}
+  .intro{
+    display:flex;align-items:center;gap:20px;margin:16px 0;
+    background:linear-gradient(135deg,#e8f5e9,#c8e6c9);border-radius:24px;padding:18px 20px;
+  }
+  .intro svg{flex-shrink:0;width:120px;height:120px}
+  .intro p{font-size:.95rem;color:#555;line-height:1.7;flex:1}
+  .game-area{background:#fff;border-radius:28px;padding:22px 14px;min-height:280px;margin-top:4px}
+  .question{font-size:1.6rem;margin:12px 0;color:#333;text-align:center}
+  .shape-grid{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:14px 0}
+  .shape-card{
+    width:80px;height:80px;border-radius:18px;background:#f0f8ff;
+    display:flex;align-items:center;justify-content:center;
+    font-size:2.5rem;cursor:pointer;border:3px solid #ddd;transition:.15s
+  }
+  .shape-card:hover{border-color:#66bb6a;transform:scale(1.08)}
+  .shape-card.correct{border-color:#4caf50;background:#e8f5e9;animation:pop .3s}
+  .shape-card.wrong{border-color:#f44336;background:#ffebee;animation:shake .3s}
+  .timer-wrap{flex:1;max-width:160px;height:14px;background:#eee;border-radius:20px;overflow:hidden;position:relative}
+  .timer-bar{height:100%;width:100%;border-radius:20px;background:linear-gradient(90deg,#66bb6a,#43a047);transition:width .1s linear}
+  .timer-text{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:.65rem;font-weight:bold;color:#555}
+  .score-display{font-size:1rem;font-weight:bold;color:#2e7d32;background:#e8f5e9;padding:6px 14px;border-radius:50px;white-space:nowrap}
+  .combo-display{font-size:.85rem;color:#e67e22;font-weight:bold;min-width:50px;white-space:nowrap}
+  .feedback{font-size:1.1rem;margin:8px 0;min-height:1.8em;font-weight:bold;text-align:center}
+  .feedback.good{color:#4caf50}.feedback.bad{color:#f44336}
+  .result-box{text-align:center;padding:20px 10px}
+  .result-box .big-score{font-size:3.5rem;font-weight:bold;color:#2e7d32}
+  .result-stars{font-size:2.5rem;margin:8px 0}
+  .result-box .detail{font-size:1rem;color:#888;margin:6px 0}
+  .result-box .result-msg{font-size:1.2rem;font-weight:bold;margin:10px 0}
+  .menu-return-btn{
+    border:none;border-radius:50px;background:#66bb6a;color:#fff;
+    padding:14px 40px;font-size:1.2rem;font-weight:bold;cursor:pointer;
+    transition:.2s;box-shadow:0 4px 16px rgba(102,187,106,.3);margin-top:10px;text-decoration:none;display:inline-block
+  }
+  .menu-return-btn:hover{transform:scale(1.05)}
+  @keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.15)}100%{transform:scale(1)}}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+  @media(max-width:500px){.intro{flex-direction:column;text-align:center}.intro svg{width:80px;height:80px}.shape-card{width:65px;height:65px;font-size:2rem}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top-bar">
+    <a class="back-btn" href="index.html">← 返回首頁</a>
+    <div class="timer-wrap"><div class="timer-bar" id="timerBar"></div><div class="timer-text" id="timerText">10s</div></div>
+    <div class="combo-display" id="comboDisplay"></div>
+    <div class="score-display" id="scoreDisplay">🏆 0</div>
+  </div>
+  <h1 class="game-title">⬛ 形狀辨識</h1>
+  <div class="intro">
+    <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="60" cy="60" r="55" fill="#e8f5e9"/>
+      <!-- 圓形 -->
+      <circle cx="38" cy="40" r="18" fill="#66bb6a" opacity=".9"/>
+      <text x="38" y="44" text-anchor="middle" font-size="9" fill="#fff">圓</text>
+      <!-- 方形 -->
+      <rect x="62" y="22" width="36" height="36" rx="4" fill="#43a047" opacity=".9"/>
+      <text x="80" y="46" text-anchor="middle" font-size="9" fill="#fff">方</text>
+      <!-- 三角 -->
+      <polygon points="38,82 22,110 54,110" fill="#2e7d32" opacity=".9"/>
+      <text x="38" y="103" text-anchor="middle" font-size="9" fill="#fff">三</text>
+      <!-- 星星 -->
+      <text x="90" y="100" text-anchor="middle" font-size="22" fill="#1b5e20" opacity=".6">⭐</text>
+    </svg>
+    <p>畫面上會出現多種不同的形狀，請找出指定名稱的形狀並點選它！透過遊戲讓幼兒認識圓形、正方形、三角形、星星等基本圖形。</p>
+  </div>
+  <div class="game-area" id="gameArea"></div>
+</div>
+<script>
+const SHAPES=[{name:'圓形',emoji:'⭕'},{name:'正方形',emoji:'🟩'},{name:'三角形',emoji:'🔺'},{name:'星星',emoji:'⭐'},{name:'愛心',emoji:'❤️'},{name:'六邊形',emoji:'⬡'}];
+let score=0,combo=0,maxCombo=0,totalCorrect=0,totalQuestions=0,answering=false,timerId=null,roundTimeout=null;
+let actx=null;
+function a(){if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();return actx}
+function n(f,d,t='sine',v=.12,dl=0){try{const c=a(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,c.currentTime+dl);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+dl+d);o.start(c.currentTime+dl);o.stop(c.currentTime+dl+d)}catch(e){}}
+function ps(t){switch(t){case'correct':n(800,.12);n(1200,.15,'sine',.12,.1);break;case'wrong':n(280,.2,'square',.08);break;case'tick':n(1000,.04,'sine',.04);break;case'combo':n(600,.08,'triangle',.08);setTimeout(()=>n(900,.08,'triangle',.08),60);setTimeout(()=>n(1200,.1,'triangle',.08),120);break;case'win':[523,659,784,1047].forEach((f,i)=>n(f,.15,'sine',.1,i*.1));break;case'timeup':n(400,.15,'sawtooth',.06);setTimeout(()=>n(300,.25,'sawtooth',.06),150);break}}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function $(id){return document.getElementById(id)}
+function u(){scoreDisplay.textContent='🏆 '+score;if(combo>=3){comboDisplay.textContent='🔥 x'+combo;comboDisplay.style.color='#e67e22'}else if(combo>=2){comboDisplay.textContent='✨ x'+combo;comboDisplay.style.color='#f1c40f'}else comboDisplay.textContent=''}
+function st(sec,onUp){sp();let v=sec;timerBar.style.width='100%';timerText.textContent=sec+'s';timerId=setInterval(()=>{v-=.1;const p=Math.max(0,(v/sec)*100);timerBar.style.width=p+'%';timerText.textContent=Math.ceil(v)+'s';if(v<=3&&v>0&&Math.abs(v-Math.round(v))<.05)ps('tick');if(v<=0){sp();ps('timeup');if(onUp)onUp()}},100)}
+function sp(){if(timerId){clearInterval(timerId);timerId=null}timerBar.style.width='0%'}
+function ha(isCorrect,next){answering=false;sp();totalQuestions++;if(isCorrect){totalCorrect++;combo++;if(combo>maxCombo)maxCombo=combo;const b=Math.min(combo,10);score+=10+b*2;ps(combo>=3?'combo':'correct');u()}else{combo=0;ps('wrong');u()}roundTimeout=setTimeout(next,isCorrect?1000:1500)}
+function hu(next){answering=false;combo=0;totalQuestions++;u();const fb=$('feedback');if(fb){fb.textContent='⏰ 時間到了！';fb.className='feedback bad'}roundTimeout=setTimeout(next,1500)}
+function sresult(){const pct=totalQuestions>0?totalCorrect/totalQuestions:0;let stars='⭐'.repeat(Math.max(1,Math.round(pct*3)));if(pct>=1)stars='🌟🌟🌟';else if(pct>=.5)stars='⭐⭐';let h='<div class="result-box"><div class="result-msg">🎉 遊戲結束！</div><div class="result-stars">'+stars+'</div><div class="big-score">🏆 '+score+'</div><div class="detail">答對：'+totalCorrect+'/'+totalQuestions+' 題</div><div class="detail">🔥 最高連擊：'+maxCombo+'</div><a href="index.html" class="menu-return-btn">🏠 回到首頁</a></div>';gameArea.innerHTML=h}
+let shapeTarget=null;
+function render(){
+  shapeTarget=SHAPES[Math.floor(Math.random()*SHAPES.length)];const shuffled=shuffle([...SHAPES]);
+  let h='<div class="question">哪一個是「'+shapeTarget.name+'」？</div><div class="shape-grid">';
+  shuffled.forEach(s=>{h+='<div class="shape-card" data-name="'+s.name+'" style="font-size:2.8rem">'+s.emoji+'</div>'});
+  h+='</div><div class="feedback" id="feedback"></div>';gameArea.innerHTML=h;answering=true;
+  document.querySelectorAll('.shape-card').forEach(card=>{card.addEventListener('click',()=>{if(!answering)return;ha(card.dataset.name===shapeTarget.name,render);if(card.dataset.name===shapeTarget.name)card.classList.add('correct');else{card.classList.add('wrong');const fb=$('feedback');if(fb){fb.textContent='😅 不對喔，再試試！';fb.className='feedback bad'}}}})};st(10,()=>hu(render))
+}
+render();
+</script>
+</body>
+</html>
